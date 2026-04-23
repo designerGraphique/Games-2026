@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ألعاب ذهنية - Brain Games</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #f39c12, #e74c3c, #9b59b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        /* Difficulty Tabs */
+        .difficulty-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .diff-tab {
+            padding: 10px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border: 2px solid transparent;
+        }
+
+        .diff-tab.easy {
+            background: rgba(39, 174, 96, 0.2);
+            color: #27ae60;
+        }
+
+        .diff-tab.easy.active, .diff-tab.easy:hover {
+            background: #27ae60;
+            color: white;
+        }
+
+        .diff-tab.medium {
+            background: rgba(243, 156, 18, 0.2);
+            color: #f39c12;
+        }
+
+        .diff-tab.medium.active, .diff-tab.medium:hover {
+            background: #f39c12;
+            color: white;
+        }
+
+        .diff-tab.hard {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        .diff-tab.hard.active, .diff-tab.hard:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .game-card {
+            background: linear-gradient(145deg, #1e2a4a, #162035);
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:hover {
+            transform: translateY(-3px);
+            border-color: #f39c12;
+            box-shadow: 0 10px 30px rgba(243, 156, 18, 0.2);
+        }
+
+        .game-card.active {
+            border-color: #f39c12;
+        }
+
+        .game-card.easy { border-right: 4px solid #27ae60; }
+        .game-card.medium { border-right: 4px solid #f39c12; }
+        .game-card.hard { border-right: 4px solid #e74c3c; }
+
+        .difficulty-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .difficulty-badge.easy { background: #27ae60; }
+        .difficulty-badge.medium { background: #f39c12; }
+        .difficulty-badge.hard { background: #e74c3c; }
+
+        .game-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .game-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .game-card p {
+            color: #888;
+            font-size: 0.85rem;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            background: rgba(255,255,255,0.05);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-item .value {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .stat-item .label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        /* Game Area */
+        .game-area {
+            background: linear-gradient(145deg, #1e2a4a, #162035);
+            border-radius: 20px;
+            padding: 25px;
+            min-height: 400px;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .game-title {
+            font-size: 1.4rem;
+            color: #f39c12;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        /* Memory Game */
+        .memory-grid {
+            display: grid;
+            gap: 8px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .memory-grid.easy { grid-template-columns: repeat(3, 1fr); }
+        .memory-grid.medium { grid-template-columns: repeat(4, 1fr); }
+        .memory-grid.hard { grid-template-columns: repeat(5, 1fr); }
+
+        .memory-card {
+            aspect-ratio: 1;
+            background: linear-gradient(145deg, #2a3f6f, #1e2d4a);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .memory-card:hover { transform: scale(1.05); }
+
+        .memory-card.flipped {
+            background: linear-gradient(145deg, #3a5a8f, #2a4060);
+            border-color: #f39c12;
+        }
+
+        .memory-card.matched {
+            background: linear-gradient(145deg, #27ae60, #1e8449);
+            border-color: #2ecc71;
+            pointer-events: none;
+        }
+
+        /* Math Game */
+        .math-question {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .math-expression {
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            color: #f39c12;
+        }
+
+        .math-answers {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .math-answer {
+            padding: 18px;
+            background: linear-gradient(145deg, #2a3f6f, #1e2d4a);
+            border-radius: 12px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .math-answer:hover {
+            border-color: #f39c12;
+            transform: scale(1.05);
+        }
+
+        .math-answer.correct {
+            background: linear-gradient(145deg, #27ae60, #1e8449);
+            border-color: #2ecc71;
+        }
+
+        .math-answer.wrong {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+            border-color: #e74c3c;
+        }
+
+        .math-timer {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .math-timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #f39c12, #e74c3c);
+            transition: width 0.1s linear;
+        }
+
+        /* Simon Game */
+        .simon-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+
+        .simon-btn {
+            aspect-ratio: 1;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 4px solid rgba(255,255,255,0.1);
+        }
+
+        .simon-btn.red { background: #c0392b; }
+        .simon-btn.blue { background: #2980b9; }
+        .simon-btn.green { background: #27ae60; }
+        .simon-btn.yellow { background: #f39c12; }
+
+        .simon-btn.active {
+            transform: scale(1.1);
+            filter: brightness(1.5);
+        }
+
+        .simon-status {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: #888;
+        }
+
+        /* Reaction Game */
+        .reaction-box {
+            width: 100%;
+            max-width: 500px;
+            height: 280px;
+            margin: 0 auto;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            padding: 20px;
+            white-space: pre-line;
+        }
+
+        .reaction-box.waiting { background: linear-gradient(145deg, #c0392b, #922b21); }
+        .reaction-box.ready { background: linear-gradient(145deg, #27ae60, #1e8449); }
+        .reaction-box.result { background: linear-gradient(145deg, #3498db, #2980b9); }
+        .reaction-box.start { background: linear-gradient(145deg, #f39c12, #e67e22); }
+
+        /* Word Game */
+        .word-scramble { text-align: center; }
+
+        .scrambled-word {
+            font-size: 2.5rem;
+            letter-spacing: 8px;
+            margin-bottom: 20px;
+            color: #f39c12;
+        }
+
+        .word-hint {
+            color: #888;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .word-input {
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            text-align: center;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .word-input:focus {
+            outline: none;
+            background: rgba(255,255,255,0.15);
+        }
+
+        /* Number Guess */
+        .guess-container {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .guess-range {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        .guess-input {
+            padding: 15px 25px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            text-align: center;
+            width: 150px;
+            margin-bottom: 15px;
+        }
+
+        .guess-input:focus { outline: none; background: rgba(255,255,255,0.15); }
+
+        .guess-message {
+            font-size: 1.3rem;
+            margin: 15px 0;
+            min-height: 40px;
+        }
+
+        .guess-attempts {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        /* Click Speed */
+        .click-area {
+            width: 100%;
+            max-width: 400px;
+            height: 250px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #27ae60, #1e8449);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            user-select: none;
+        }
+
+        .click-area:active { transform: scale(0.98); }
+
+        .click-stats {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .click-stats span {
+            display: block;
+            font-size: 1.2rem;
+            margin: 5px 0;
+        }
+
+        /* Number Sequence */
+        .sequence-container {
+            text-align: center;
+        }
+
+        .sequence-display {
+            font-size: 3rem;
+            letter-spacing: 15px;
+            margin: 30px 0;
+            color: #f39c12;
+            min-height: 60px;
+        }
+
+        .sequence-input {
+            padding: 15px 25px;
+            font-size: 1.5rem;
+            border: none;
+            border-radius: 15px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            text-align: center;
+            width: 200px;
+        }
+
+        .sequence-input:focus { outline: none; background: rgba(255,255,255,0.15); }
+
+        /* Color Match */
+        .color-match-container {
+            text-align: center;
+        }
+
+        .color-word {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 30px 0;
+        }
+
+        .color-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            padding: 15px 35px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            border: 3px solid transparent;
+            color: white;
+            font-weight: 600;
+        }
+
+        .color-option:hover { transform: scale(1.1); }
+
+        /* Find Odd One */
+        .oddone-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 350px;
+            margin: 0 auto;
+        }
+
+        .oddone-item {
+            aspect-ratio: 1;
+            background: linear-gradient(145deg, #2a3f6f, #1e2d4a);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .oddone-item:hover { transform: scale(1.05); border-color: #f39c12; }
+
+        /* Quick Calc */
+        .quickcalc-display {
+            font-size: 4rem;
+            text-align: center;
+            color: #f39c12;
+            margin: 30px 0;
+            font-weight: bold;
+        }
+
+        /* Pattern Game */
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 300px;
+            margin: 20px auto;
+        }
+
+        .pattern-cell {
+            aspect-ratio: 1;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .pattern-cell.active { background: #f39c12; }
+        .pattern-cell.selected { background: #3498db; }
+        .pattern-cell.correct { background: #27ae60; }
+        .pattern-cell.wrong { background: #e74c3c; }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .welcome-icon { font-size: 4rem; margin-bottom: 15px; }
+        .welcome-screen h2 { font-size: 1.8rem; margin-bottom: 10px; }
+        .welcome-screen p { color: #888; max-width: 500px; margin: 0 auto; line-height: 1.6; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1e2a4a, #162035);
+            padding: 35px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 380px;
+            width: 90%;
+        }
+
+        .modal-icon { font-size: 3.5rem; margin-bottom: 15px; }
+        .modal-title { font-size: 1.6rem; margin-bottom: 10px; }
+        .modal-score { font-size: 2.2rem; color: #f39c12; margin: 15px 0; }
+        .modal-buttons { display: flex; gap: 12px; justify-content: center; margin-top: 20px; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.8rem; }
+            .memory-card { font-size: 1.5rem; }
+            .math-expression { font-size: 1.8rem; }
+            .game-header { flex-direction: column; text-align: center; }
+            .diff-tab { padding: 8px 20px; font-size: 0.9rem; }
+            .sequence-display { font-size: 2rem; letter-spacing: 8px; }
+            .color-word { font-size: 2.5rem; }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .animate-pulse { animation: pulse 0.5s ease; }
+        .animate-shake { animation: shake 0.3s ease; }
+
+        /* Shape Sort Game */
+        .shapesort-container {
+            text-align: center;
+        }
+
+        .shapesort-pattern {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            min-height: 80px;
+        }
+
+        .shapesort-target {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 25px 0;
+            padding: 25px;
+            background: rgba(243, 156, 18, 0.1);
+            border: 3px dashed #f39c12;
+            border-radius: 15px;
+            min-height: 100px;
+        }
+
+        .shapesort-target-slot {
+            width: 70px;
+            height: 70px;
+            border: 2px dashed rgba(255,255,255,0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .shapesort-target-slot.filled {
+            border-style: solid;
+            border-color: #27ae60;
+            background: rgba(39, 174, 96, 0.2);
+        }
+
+        .shapesort-item {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(145deg, #2a3f6f, #1e2d4a);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            cursor: grab;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            user-select: none;
+        }
+
+        .shapesort-item:hover {
+            transform: scale(1.1);
+            border-color: #f39c12;
+        }
+
+        .shapesort-item.selected {
+            border-color: #3498db;
+            transform: scale(1.15);
+            box-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+        }
+
+        .shapesort-item.placed {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .shapesort-shapes {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .shapesort-hint {
+            color: #888;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 ألعاب ذهنية</h1>
+            <p>اختبر ذكاءك بـ 13 لعبة مختلفة!</p>
+        </div>
+
+        <div class="difficulty-tabs">
+            <div class="diff-tab easy active" onclick="filterGames('all')">الكل</div>
+            <div class="diff-tab easy" onclick="filterGames('easy')">🟢 سهل</div>
+            <div class="diff-tab medium" onclick="filterGames('medium')">🟡 متوسط</div>
+            <div class="diff-tab hard" onclick="filterGames('hard')">🔴 صعب</div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="value" id="totalScore">0</div>
+                <div class="label">النقاط</div>
+            </div>
+            <div class="stat-item">
+                <div class="value" id="gamesPlayed">0</div>
+                <div class="label">الألعاب</div>
+            </div>
+            <div class="stat-item">
+                <div class="value" id="bestStreak">0</div>
+                <div class="label">أفضل سلسلة</div>
+            </div>
+        </div>
+
+        <div class="games-grid" id="gamesGrid">
+            <!-- Easy Games -->
+            <div class="game-card easy" data-difficulty="easy" onclick="startGame('guess')">
+                <span class="difficulty-badge easy">سهل</span>
+                <div class="game-icon">🎯</div>
+                <h3>تخمين الرقم</h3>
+                <p>خمّن الرقم الصحيح من 1 إلى 100</p>
+            </div>
+            <div class="game-card easy" data-difficulty="easy" onclick="startGame('clickspeed')">
+                <span class="difficulty-badge easy">سهل</span>
+                <div class="game-icon">👆</div>
+                <h3>سرعة النقر</h3>
+                <p>كم نقرة في 10 ثوانٍ؟</p>
+            </div>
+            <div class="game-card easy" data-difficulty="easy" onclick="startGame('oddone')">
+                <span class="difficulty-badge easy">سهل</span>
+                <div class="game-icon">🔍</div>
+                <h3>ابحث عن المختلف</h3>
+                <p>اعثر على الرمز المختلف</p>
+            </div>
+
+            <!-- Medium Games -->
+            <div class="game-card medium" data-difficulty="medium" onclick="startGame('memory')">
+                <span class="difficulty-badge medium">متوسط</span>
+                <div class="game-icon">🎴</div>
+                <h3>لعبة الذاكرة</h3>
+                <p>اعثر على البطاقات المتطابقة</p>
+            </div>
+            <div class="game-card medium" data-difficulty="medium" onclick="startGame('math')">
+                <span class="difficulty-badge medium">متوسط</span>
+                <div class="game-icon">🔢</div>
+                <h3>الرياضيات السريعة</h3>
+                <p>أجب على الأسئلة الحسابية</p>
+            </div>
+            <div class="game-card medium" data-difficulty="medium" onclick="startGame('simon')">
+                <span class="difficulty-badge medium">متوسط</span>
+                <div class="game-icon">🎵</div>
+                <h3>لعبة الألوان</h3>
+                <p>تذكر تسلسل الألوان</p>
+            </div>
+            <div class="game-card medium" data-difficulty="medium" onclick="startGame('reaction')">
+                <span class="difficulty-badge medium">متوسط</span>
+                <div class="game-icon">⚡</div>
+                <h3>سرعة الاستجابة</h3>
+                <p>اختبر سرعة ردة فعلك</p>
+            </div>
+            <div class="game-card medium" data-difficulty="medium" onclick="startGame('word')">
+                <span class="difficulty-badge medium">متوسط</span>
+                <div class="game-icon">📝</div>
+                <h3>ترتيب الحروف</h3>
+                <p>رتب الحروف لتكوين كلمة</p>
+            </div>
+            <div class="game-card medium" data-difficulty="medium" onclick="startGame('colormatch')">
+                <span class="difficulty-badge medium">متوسط</span>
+                <div class="game-icon">🎨</div>
+                <h3>تطابق الألوان</h3>
+                <p>هل لون الكلمة يطابق معناها؟</p>
+            </div>
+
+            <!-- Medium Games - Shape Sort -->
+            <div class="game-card medium" data-difficulty="medium" onclick="startGame('shapesort')">
+                <span class="difficulty-badge medium">متوسط</span>
+                <div class="game-icon">🔷</div>
+                <h3>ترتيب الأشكال</h3>
+                <p>رتّب الأشكال بالترتيب الصحيح</p>
+            </div>
+
+            <!-- Hard Games -->
+            <div class="game-card hard" data-difficulty="hard" onclick="startGame('sequence')">
+                <span class="difficulty-badge hard">صعب</span>
+                <div class="game-icon">🔢</div>
+                <h3>حفظ الأرقام</h3>
+                <p>تذكر تسلسل الأرقام الطويل</p>
+            </div>
+            <div class="game-card hard" data-difficulty="hard" onclick="startGame('quickcalc')">
+                <span class="difficulty-badge hard">صعب</span>
+                <div class="game-icon">🧮</div>
+                <h3>الحساب السريع</h3>
+                <p>أرقام تختفي بعد ثوانٍ!</p>
+            </div>
+            <div class="game-card hard" data-difficulty="hard" onclick="startGame('pattern')">
+                <span class="difficulty-badge hard">صعب</span>
+                <div class="game-icon">🔷</div>
+                <h3>تذكر النمط</h3>
+                <p>تذكر تسلسل الخلايا المضيئة</p>
+            </div>
+            <div class="game-card hard" data-difficulty="hard" onclick="startGame('mathard')">
+                <span class="difficulty-badge hard">صعب</span>
+                <div class="game-icon">📐</div>
+                <h3>رياضيات متقدمة</h3>
+                <p>عمليات حسابية معقدة!</p>
+            </div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <div class="welcome-screen">
+                <div class="welcome-icon">🎮</div>
+                <h2>اختر لعبة للبدء!</h2>
+                <p>13 لعبة ذهنية متنوعة من السهل إلى الصعب. اضغط على أي لعبة للبدء!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon">🎉</div>
+            <h2 class="modal-title" id="modalTitle">أحسنت!</h2>
+            <div class="modal-score" id="modalScore">+100</div>
+            <p id="modalMessage">أداء رائع!</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal()">القائمة</button>
+                <button class="btn btn-primary" onclick="playAgain()">إعادة</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let totalScore = 0;
+        let gamesPlayed = 0;
+        let bestStreak = 0;
+        let currentStreak = 0;
+        let currentGame = '';
+
+        // Audio
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine') {
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                oscillator.frequency.value = frequency;
+                oscillator.type = type;
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + duration);
+            } catch(e) {}
+        }
+
+        function playCorrectSound() {
+            playSound(523.25, 0.1);
+            setTimeout(() => playSound(659.25, 0.1), 100);
+            setTimeout(() => playSound(783.99, 0.15), 200);
+        }
+
+        function playWrongSound() { playSound(200, 0.3, 'sawtooth'); }
+
+        // Stats
+        function updateStats() {
+            document.getElementById('totalScore').textContent = totalScore;
+            document.getElementById('gamesPlayed').textContent = gamesPlayed;
+            document.getElementById('bestStreak').textContent = bestStreak;
+        }
+
+        function addScore(points) {
+            totalScore += points;
+            currentStreak++;
+            if (currentStreak > bestStreak) bestStreak = currentStreak;
+            updateStats();
+        }
+
+        function resetStreak() { currentStreak = 0; }
+
+        // Filter Games
+        function filterGames(difficulty) {
+            document.querySelectorAll('.diff-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelectorAll('.game-card').forEach(card => {
+                if (difficulty === 'all' || card.dataset.difficulty === difficulty) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Modal
+        function showModal(icon, title, score, message) {
+            document.getElementById('modalIcon').textContent = icon;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalScore').textContent = score;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('resultModal').classList.add('active');
+            gamesPlayed++;
+            updateStats();
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').classList.remove('active');
+            document.getElementById('gameArea').innerHTML = `
+                <div class="welcome-screen">
+                    <div class="welcome-icon">🎮</div>
+                    <h2>اختر لعبة للبدء!</h2>
+                    <p>13 لعبة ذهنية متنوعة من السهل إلى الصعب.</p>
+                </div>
+            `;
+        }
+
+        function playAgain() {
+            document.getElementById('resultModal').classList.remove('active');
+            startGame(currentGame);
+        }
+
+        // Start Game
+        function startGame(game) {
+            currentGame = game;
+            document.querySelectorAll('.game-card').forEach(card => card.classList.remove('active'));
+            if (event && event.target) {
+                event.target.closest('.game-card')?.classList.add('active');
+            }
+
+            const gameStarters = {
+                'memory': startMemoryGame,
+                'math': startMathGame,
+                'simon': startSimonGame,
+                'reaction': startReactionGame,
+                'word': startWordGame,
+                'guess': startGuessGame,
+                'clickspeed': startClickSpeedGame,
+                'sequence': startSequenceGame,
+                'colormatch': startColorMatchGame,
+                'oddone': startOddOneGame,
+                'quickcalc': startQuickCalcGame,
+                'pattern': startPatternGame,
+                'mathard': startMathHardGame,
+                'shapesort': startShapeSortGame
+            };
+
+            if (gameStarters[game]) gameStarters[game]();
+        }
+
+        // ==================== GUESS NUMBER (Easy) ====================
+        function startGuessGame() {
+            const target = Math.floor(Math.random() * 100) + 1;
+            let attempts = 0;
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🎯 تخمين الرقم</div>
+                </div>
+                <div class="guess-container">
+                    <div class="guess-range">خمّن رقماً من <strong>1</strong> إلى <strong>100</strong></div>
+                    <input type="number" class="guess-input" id="guessInput" min="1" max="100" autofocus>
+                    <br><button class="btn btn-primary" onclick="checkGuess(${target})">خمّن!</button>
+                    <div class="guess-message" id="guessMessage"></div>
+                    <div class="guess-attempts" id="guessAttempts">المحاولات: 0</div>
+                </div>
+            `;
+
+            document.getElementById('guessInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkGuess(target);
+            });
+
+            window.guessAttempts = 0;
+        }
+
+        function checkGuess(target) {
+            const input = document.getElementById('guessInput');
+            const msg = document.getElementById('guessMessage');
+            const guess = parseInt(input.value);
+
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                msg.innerHTML = '❌ أدخل رقماً صحيحاً من 1 إلى 100';
+                msg.style.color = '#e74c3c';
+                return;
+            }
+
+            window.guessAttempts++;
+            document.getElementById('guessAttempts').textContent = `المحاولات: ${window.guessAttempts}`;
+
+            if (guess === target) {
+                playCorrectSound();
+                const score = Math.max(200 - window.guessAttempts * 20, 20);
+                addScore(score);
+                setTimeout(() => showModal('🎉', 'أحسنت!', `+${score}`, `وجدت الرقم في ${window.guessAttempts} محاولات!`), 500);
+            } else if (guess < target) {
+                msg.innerHTML = '⬆️ الرقم أكبر!';
+                msg.style.color = '#3498db';
+            } else {
+                msg.innerHTML = '⬇️ الرقم أصغر!';
+                msg.style.color = '#e67e22';
+            }
+            input.value = '';
+            input.focus();
+        }
+
+        // ==================== CLICK SPEED (Easy) ====================
+        function startClickSpeedGame() {
+            window.clickCount = 0;
+            window.clickTimer = 10;
+            window.clickStarted = false;
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">👆 سرعة النقر</div>
+                    <div class="game-controls">
+                        <span>الوقت: <strong id="clickTimer">10</strong>ث</span>
+                        <span>النقرات: <strong id="clickCount">0</strong></span>
+                    </div>
+                </div>
+                <div class="click-area" id="clickArea" onclick="handleClick()">🖱️</div>
+                <div class="click-stats">
+                    <span id="clickCPS"></span>
+                </div>
+            `;
+        }
+
+        function handleClick() {
+            if (!window.clickStarted) {
+                window.clickStarted = true;
+                document.getElementById('clickArea').textContent = '👆';
+                
+                const interval = setInterval(() => {
+                    window.clickTimer--;
+                    document.getElementById('clickTimer').textContent = window.clickTimer;
+                    
+                    if (window.clickTimer <= 0) {
+                        clearInterval(interval);
+                        endClickGame();
+                    }
+                }, 1000);
+            }
+
+            window.clickCount++;
+            document.getElementById('clickCount').textContent = window.clickCount;
+        }
+
+        function endClickGame() {
+            const cps = (window.clickCount / 10).toFixed(1);
+            const score = window.clickCount * 5;
+            addScore(score);
+            playCorrectSound();
+            
+            document.getElementById('clickArea').textContent = `${window.clickCount} نقرة`;
+            document.getElementById('clickCPS').innerHTML = `${cps} نقرة/ثانية`;
+            
+            setTimeout(() => showModal('🖱️', 'انتهى الوقت!', `+${score}`, `${cps} نقرة في الثانية`), 500);
+        }
+
+        // ==================== ODD ONE OUT (Easy) ====================
+        function startOddOneGame() {
+            const symbols = ['🍎', '🍊', '🍋', '🍇', '🍓', '🍑', '🥝', '🍒', '🍌', '🥭', '🍍', '🫐'];
+            const mainSymbol = symbols[Math.floor(Math.random() * symbols.length)];
+            let oddSymbol;
+            do {
+                oddSymbol = symbols[Math.floor(Math.random() * symbols.length)];
+            } while (oddSymbol === mainSymbol);
+
+            const oddPosition = Math.floor(Math.random() * 9);
+            let items = [];
+            for (let i = 0; i < 9; i++) {
+                items.push(i === oddPosition ? oddSymbol : mainSymbol);
+            }
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🔍 ابحث عن المختلف</div>
+                    <div class="game-controls">
+                        <span id="oddoneScore">النقاط: 0</span>
+                    </div>
+                </div>
+                <div class="oddone-grid" id="oddoneGrid">
+                    ${items.map((item, i) => `
+                        <div class="oddone-item" onclick="checkOddOne(${i}, ${oddPosition})">${item}</div>
+                    `).join('')}
+                </div>
+            `;
+
+            window.oddoneScore = 0;
+            window.oddoneRounds = 0;
+        }
+
+        function checkOddOne(clicked, correct) {
+            const items = document.querySelectorAll('.oddone-item');
+            
+            if (clicked === correct) {
+                items[clicked].style.background = '#27ae60';
+                playCorrectSound();
+                window.oddoneScore += 20;
+                window.oddoneRounds++;
+                document.getElementById('oddoneScore').textContent = `النقاط: ${window.oddoneScore}`;
+                addScore(20);
+
+                if (window.oddoneRounds >= 5) {
+                    setTimeout(() => showModal('🔍', 'أحسنت!', `+${window.oddoneScore}`, `وجدت 5 اختلافات!`), 500);
+                } else {
+                    setTimeout(startOddOneGame, 600);
+                }
+            } else {
+                items[clicked].style.background = '#e74c3c';
+                playWrongSound();
+                resetStreak();
+            }
+        }
+
+        // ==================== MEMORY GAME (Medium) ====================
+        function startMemoryGame() {
+            const emojis = ['🎮', '🎲', '🎯', '🎪', '🎨', '🎭', '💎', '🏆', '🎮', '🎲', '🎯', '🎪', '🎨', '🎭', '💎', '🏆'];
+            const shuffled = emojis.sort(() => Math.random() - 0.5).slice(0, 12);
+            
+            let flipped = [];
+            let matched = [];
+            let moves = 0;
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🎴 لعبة الذاكرة</div>
+                    <div class="game-controls">
+                        <span>المحاولات: <strong id="memoryMoves">0</strong></span>
+                    </div>
+                </div>
+                <div class="memory-grid medium" id="memoryGrid"></div>
+            `;
+
+            const grid = document.getElementById('memoryGrid');
+            
+            shuffled.forEach((emoji, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card';
+                card.dataset.index = index;
+                card.dataset.emoji = emoji;
+                card.onclick = () => flipCard(card);
+                grid.appendChild(card);
+            });
+
+            function flipCard(card) {
+                if (flipped.length >= 2 || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+                card.classList.add('flipped');
+                card.textContent = card.dataset.emoji;
+                flipped.push(card);
+
+                if (flipped.length === 2) {
+                    moves++;
+                    document.getElementById('memoryMoves').textContent = moves;
+
+                    if (flipped[0].dataset.emoji === flipped[1].dataset.emoji) {
+                        flipped.forEach(c => c.classList.add('matched'));
+                        matched.push(...flipped);
+                        flipped = [];
+                        playCorrectSound();
+
+                        if (matched.length === shuffled.length) {
+                            const score = Math.max(500 - moves * 20, 50);
+                            setTimeout(() => {
+                                addScore(score);
+                                showModal('🎉', 'فوز!', `+${score}`, `أكملت اللعبة في ${moves} محاولات!`);
+                            }, 500);
+                        }
+                    } else {
+                        playWrongSound();
+                        setTimeout(() => {
+                            flipped.forEach(c => {
+                                c.classList.remove('flipped');
+                                c.textContent = '';
+                            });
+                            flipped = [];
+                        }, 1000);
+                    }
+                }
+            }
+        }
+
+        // ==================== MATH GAME (Medium) ====================
+        let mathScore = 0, mathQuestions = 0, mathTimer, mathTimeLeft;
+
+        function startMathGame() {
+            mathScore = 0;
+            mathQuestions = 0;
+            nextMathQuestion(false);
+        }
+
+        function nextMathQuestion(isHard) {
+            mathQuestions++;
+            if (mathQuestions > 10) {
+                showModal('🧮', 'انتهت اللعبة!', `+${mathScore}`, `حصلت على ${mathScore} نقطة!`);
+                return;
+            }
+
+            const operators = isHard ? ['+', '-', '×', '÷'] : ['+', '-', '×'];
+            const op = operators[Math.floor(Math.random() * operators.length)];
+            let a, b, answer;
+
+            switch(op) {
+                case '+':
+                    a = Math.floor(Math.random() * 50) + 10;
+                    b = Math.floor(Math.random() * 50) + 10;
+                    answer = a + b;
+                    break;
+                case '-':
+                    a = Math.floor(Math.random() * 50) + 30;
+                    b = Math.floor(Math.random() * 30) + 1;
+                    answer = a - b;
+                    break;
+                case '×':
+                    a = Math.floor(Math.random() * 12) + 2;
+                    b = Math.floor(Math.random() * 12) + 2;
+                    answer = a * b;
+                    break;
+                case '÷':
+                    b = Math.floor(Math.random() * 10) + 2;
+                    answer = Math.floor(Math.random() * 10) + 2;
+                    a = b * answer;
+                    break;
+            }
+
+            const wrongAnswers = [
+                answer + Math.floor(Math.random() * 10) + 1,
+                answer - Math.floor(Math.random() * 10) - 1,
+                answer + Math.floor(Math.random() * 20) - 10
+            ].filter(x => x !== answer && x > 0).slice(0, 3);
+
+            const options = [answer, ...wrongAnswers].sort(() => Math.random() - 0.5);
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🔢 الرياضيات السريعة</div>
+                    <div class="game-controls">
+                        <span>السؤال: ${mathQuestions}/10</span>
+                        <span>النقاط: ${mathScore}</span>
+                    </div>
+                </div>
+                <div class="math-timer">
+                    <div class="math-timer-fill" id="mathTimerFill"></div>
+                </div>
+                <div class="math-question">
+                    <div class="math-expression">${a} ${op} ${b} = ?</div>
+                    <div class="math-answers" id="mathAnswers">
+                        ${options.map(opt => `
+                            <div class="math-answer" onclick="checkMathAnswer(${opt}, ${answer}, this)">${opt}</div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            mathTimeLeft = 100;
+            clearInterval(mathTimer);
+            mathTimer = setInterval(() => {
+                mathTimeLeft -= isHard ? 3 : 2;
+                document.getElementById('mathTimerFill').style.width = mathTimeLeft + '%';
+                
+                if (mathTimeLeft <= 0) {
+                    clearInterval(mathTimer);
+                    playWrongSound();
+                    nextMathQuestion(isHard);
+                }
+            }, 100);
+        }
+
+        function checkMathAnswer(selected, correct, element) {
+            clearInterval(mathTimer);
+            document.querySelectorAll('.math-answer').forEach(a => a.style.pointerEvents = 'none');
+
+            if (selected === correct) {
+                element.classList.add('correct');
+                mathScore += Math.floor(mathTimeLeft);
+                playCorrectSound();
+                addScore(Math.floor(mathTimeLeft / 10));
+            } else {
+                element.classList.add('wrong');
+                document.querySelectorAll('.math-answer').forEach(a => {
+                    if (parseInt(a.textContent) === correct) a.classList.add('correct');
+                });
+                playWrongSound();
+                resetStreak();
+            }
+
+            setTimeout(() => nextMathQuestion(currentGame === 'mathard'), 800);
+        }
+
+        // ==================== SIMON GAME (Medium) ====================
+        let simonSequence = [], simonPlayerSequence = [], simonLevel = 0;
+
+        function startSimonGame() {
+            simonSequence = [];
+            simonLevel = 0;
+            nextSimonRound();
+        }
+
+        function nextSimonRound() {
+            simonLevel++;
+            simonPlayerSequence = [];
+            
+            const colors = ['red', 'blue', 'green', 'yellow'];
+            simonSequence.push(colors[Math.floor(Math.random() * colors.length)]);
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🎵 لعبة الألوان</div>
+                    <div class="game-controls">
+                        <span>المستوى: ${simonLevel}</span>
+                    </div>
+                </div>
+                <div class="simon-container">
+                    <div class="simon-btn red" data-color="red"></div>
+                    <div class="simon-btn blue" data-color="blue"></div>
+                    <div class="simon-btn green" data-color="green"></div>
+                    <div class="simon-btn yellow" data-color="yellow"></div>
+                </div>
+                <div class="simon-status" id="simonStatus">راقب التسلسل...</div>
+            `;
+
+            setTimeout(() => playSimonSequence(), 500);
+        }
+
+        function playSimonSequence() {
+            let i = 0;
+            const interval = setInterval(() => {
+                if (i >= simonSequence.length) {
+                    clearInterval(interval);
+                    document.getElementById('simonStatus').textContent = 'دورك! كرر التسلسل';
+                    document.querySelectorAll('.simon-btn').forEach(btn => {
+                        btn.onclick = () => handleSimonClick(btn.dataset.color);
+                    });
+                    return;
+                }
+
+                highlightSimonButton(simonSequence[i]);
+                playSound(getSimonFrequency(simonSequence[i]), 0.3);
+                i++;
+            }, 600);
+        }
+
+        function highlightSimonButton(color) {
+            const btn = document.querySelector(`.simon-btn.${color}`);
+            btn.classList.add('active');
+            setTimeout(() => btn.classList.remove('active'), 400);
+        }
+
+        function getSimonFrequency(color) {
+            return { red: 329.63, blue: 261.63, green: 392.00, yellow: 440.00 }[color];
+        }
+
+        function handleSimonClick(color) {
+            playSound(getSimonFrequency(color), 0.2);
+            highlightSimonButton(color);
+            simonPlayerSequence.push(color);
+
+            const index = simonPlayerSequence.length - 1;
+            
+            if (simonPlayerSequence[index] !== simonSequence[index]) {
+                playWrongSound();
+                const score = (simonLevel - 1) * 50;
+                if (score > 0) addScore(score);
+                setTimeout(() => showModal('😢', 'انتهت اللعبة', `+${score}`, `وصلت للمستوى ${simonLevel}`), 1000);
+                return;
+            }
+
+            if (simonPlayerSequence.length === simonSequence.length) {
+                document.getElementById('simonStatus').textContent = 'صحيح! 🎉';
+                playCorrectSound();
+                addScore(simonLevel * 10);
+                setTimeout(nextSimonRound, 1000);
+            }
+        }
+
+        // ==================== REACTION GAME (Medium) ====================
+        let reactionStartTime, reactionTimeout;
+
+        function startReactionGame() {
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">⚡ سرعة الاستجابة</div>
+                </div>
+                <div class="reaction-box start" id="reactionBox" onclick="handleReactionClick()">اضغط للبدء</div>
+            `;
+        }
+
+        function handleReactionClick() {
+            const box = document.getElementById('reactionBox');
+            
+            if (box.classList.contains('start')) {
+                box.className = 'reaction-box waiting';
+                box.textContent = 'انتظر اللون الأخضر...';
+                
+                const delay = Math.random() * 3000 + 2000;
+                reactionTimeout = setTimeout(() => {
+                    box.className = 'reaction-box ready';
+                    box.textContent = 'اضغط الآن!';
+                    reactionStartTime = Date.now();
+                }, delay);
+            }
+            else if (box.classList.contains('waiting')) {
+                clearTimeout(reactionTimeout);
+                box.className = 'reaction-box result';
+                box.textContent = 'بالعجلة! انتظر الأخضر';
+                playWrongSound();
+                resetStreak();
+                setTimeout(startReactionGame, 1500);
+            }
+            else if (box.classList.contains('ready')) {
+                const reactionTime = Date.now() - reactionStartTime;
+                playCorrectSound();
+                
+                let points = Math.max(0, Math.floor(500 - reactionTime / 2));
+                addScore(points);
+                
+                box.className = 'reaction-box result';
+                box.textContent = `${reactionTime} مللي ثانية\n+${points} نقطة`;
+            }
+            else if (box.classList.contains('result')) {
+                startReactionGame();
+            }
+        }
+
+        // ==================== WORD GAME (Medium) ====================
+        const words = [
+            { word: 'كتاب', hint: 'نقرأ منه' }, { word: 'سيارة', hint: 'وسيلة نقل' },
+            { word: 'مدرسة', hint: 'مكان للتعليم' }, { word: 'جميل', hint: 'صفة إيجابية' },
+            { word: 'مطر', hint: 'يسقط من السماء' }, { word: 'شمس', hint: 'تشرق صباحاً' },
+            { word: 'بحر', hint: 'مكان للسباحة' }, { word: 'جبل', hint: 'مرتفع من الأرض' },
+            { word: 'قمر', hint: 'يظهر ليلاً' }, { word: 'نجم', hint: 'يتلألأ في السماء' }
+        ];
+
+        let wordScore = 0, wordIndex = 0;
+
+        function startWordGame() {
+            wordScore = 0;
+            wordIndex = 0;
+            showNextWord();
+        }
+
+        function showNextWord() {
+            if (wordIndex >= 5) {
+                showModal('📝', 'أحسنت!', `+${wordScore}`, `حصلت على ${wordScore} نقطة!`);
+                return;
+            }
+
+            const currentWord = words[Math.floor(Math.random() * words.length)];
+            const scrambled = currentWord.word.split('').sort(() => Math.random() - 0.5).join('');
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">📝 ترتيب الحروف</div>
+                    <div class="game-controls">
+                        <span>الكلمة ${wordIndex + 1}/5</span>
+                        <span>النقاط: ${wordScore}</span>
+                    </div>
+                </div>
+                <div class="word-scramble">
+                    <div class="scrambled-word">${scrambled}</div>
+                    <div class="word-hint">💡 ${currentWord.hint}</div>
+                    <input type="text" class="word-input" id="wordInput" placeholder="اكتب الكلمة..." onkeyup="checkWord(event, '${currentWord.word}')" autofocus>
+                    <div class="word-message" id="wordMessage"></div>
+                </div>
+            `;
+        }
+
+        function checkWord(event, correctWord) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('wordInput');
+                const message = document.getElementById('wordMessage');
+
+                if (input.value.trim() === correctWord) {
+                    message.innerHTML = '✅ صحيح! +20 نقطة';
+                    message.style.color = '#27ae60';
+                    wordScore += 20;
+                    addScore(20);
+                    playCorrectSound();
+                    wordIndex++;
+                    setTimeout(showNextWord, 800);
+                } else {
+                    message.innerHTML = '❌ حاول مرة أخرى!';
+                    message.style.color = '#e74c3c';
+                    playWrongSound();
+                    input.classList.add('animate-shake');
+                    setTimeout(() => input.classList.remove('animate-shake'), 300);
+                    resetStreak();
+                }
+            }
+        }
+
+        // ==================== COLOR MATCH (Medium) ====================
+        const colorNames = ['أحمر', 'أزرق', 'أخضر', 'أصفر'];
+        const colorValues = { 'أحمر': '#e74c3c', 'أزرق': '#3498db', 'أخضر': '#27ae60', 'أصفر': '#f1c40f' };
+
+        let colorScore = 0, colorQuestions = 0;
+
+        function startColorMatchGame() {
+            colorScore = 0;
+            colorQuestions = 0;
+            nextColorQuestion();
+        }
+
+        function nextColorQuestion() {
+            colorQuestions++;
+            if (colorQuestions > 10) {
+                showModal('🎨', 'انتهت اللعبة!', `+${colorScore}`, `حصلت على ${colorScore} نقطة!`);
+                return;
+            }
+
+            const word = colorNames[Math.floor(Math.random() * colorNames.length)];
+            const actualColor = colorNames[Math.floor(Math.random() * colorNames.length)];
+            const isMatch = word === actualColor;
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🎨 تطابق الألوان</div>
+                    <div class="game-controls">
+                        <span>السؤال: ${colorQuestions}/10</span>
+                        <span>النقاط: ${colorScore}</span>
+                    </div>
+                </div>
+                <div class="color-match-container">
+                    <p style="color: #888; margin-bottom: 10px;">هل لون الكلمة يطابق معناها؟</p>
+                    <div class="color-word" style="color: ${colorValues[actualColor]}">${word}</div>
+                    <div class="color-options">
+                        <button class="btn btn-success" onclick="checkColorMatch(true, ${isMatch})">نعم ✓</button>
+                        <button class="btn btn-danger" onclick="checkColorMatch(false, ${isMatch})">لا ✗</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkColorMatch(answer, correct) {
+            if (answer === correct) {
+                colorScore += 15;
+                addScore(15);
+                playCorrectSound();
+            } else {
+                playWrongSound();
+                resetStreak();
+            }
+            setTimeout(nextColorQuestion, 500);
+        }
+
+        // ==================== NUMBER SEQUENCE (Hard) ====================
+        let seqLevel = 1, seqScore = 0;
+
+        function startSequenceGame() {
+            seqLevel = 1;
+            seqScore = 0;
+            showSequence();
+        }
+
+        function showSequence() {
+            const numbers = [];
+            const length = seqLevel + 2;
+            for (let i = 0; i < length; i++) {
+                numbers.push(Math.floor(Math.random() * 10));
+            }
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🔢 حفظ الأرقام</div>
+                    <div class="game-controls">
+                        <span>المستوى: ${seqLevel}</span>
+                        <span>النقاط: ${seqScore}</span>
+                    </div>
+                </div>
+                <div class="sequence-container">
+                    <p style="color: #888; margin-bottom: 10px;">تذكر الأرقام بالترتيب!</p>
+                    <div class="sequence-display" id="seqDisplay">${numbers.join('')}</div>
+                </div>
+            `;
+
+            // Hide numbers after time
+            const hideTime = Math.max(1000, 3000 - seqLevel * 200);
+            setTimeout(() => {
+                document.getElementById('seqDisplay').textContent = '?'.repeat(length);
+                
+                document.getElementById('gameArea').innerHTML += `
+                    <div style="text-align: center; margin-top: 20px;">
+                        <input type="text" class="sequence-input" id="seqInput" placeholder="أدخل الأرقام" autofocus>
+                        <br><br>
+                        <button class="btn btn-primary" onclick="checkSequence('${numbers.join('')}')">تحقق</button>
+                    </div>
+                `;
+
+                document.getElementById('seqInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') checkSequence(numbers.join(''));
+                });
+            }, hideTime);
+        }
+
+        function checkSequence(correct) {
+            const input = document.getElementById('seqInput').value.trim();
+            
+            if (input === correct) {
+                seqScore += seqLevel * 20;
+                addScore(seqLevel * 20);
+                seqLevel++;
+                playCorrectSound();
+                setTimeout(showSequence, 500);
+            } else {
+                playWrongSound();
+                showModal('😢', 'خطأ!', `+${seqScore}`, `وصلت للمستوى ${seqLevel}`);
+            }
+        }
+
+        // ==================== QUICK CALC (Hard) ====================
+        let quickScore = 0, quickRound = 0;
+
+        function startQuickCalcGame() {
+            quickScore = 0;
+            quickRound = 0;
+            nextQuickCalc();
+        }
+
+        function nextQuickCalc() {
+            quickRound++;
+            if (quickRound > 5) {
+                showModal('🧮', 'انتهت اللعبة!', `+${quickScore}`, `حصلت على ${quickScore} نقطة!`);
+                return;
+            }
+
+            const a = Math.floor(Math.random() * 50) + 10;
+            const b = Math.floor(Math.random() * 30) + 5;
+            const answer = a + b;
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🧮 الحساب السريع</div>
+                    <div class="game-controls">
+                        <span>الجولة: ${quickRound}/5</span>
+                        <span>النقاط: ${quickScore}</span>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <p style="color: #888; margin-bottom: 10px;">تذكر الرقمين ثم اجمعهما!</p>
+                    <div class="quickcalc-display" id="quickDisplay">${a} + ${b}</div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                document.getElementById('quickDisplay').textContent = '? + ? = ?';
+                
+                document.getElementById('gameArea').innerHTML += `
+                    <div style="text-align: center; margin-top: 20px;">
+                        <input type="number" class="guess-input" id="quickInput" placeholder="المجموع" autofocus>
+                        <br><br>
+                        <button class="btn btn-primary" onclick="checkQuickCalc(${answer})">تحقق</button>
+                    </div>
+                `;
+
+                document.getElementById('quickInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') checkQuickCalc(answer);
+                });
+            }, 2000);
+        }
+
+        function checkQuickCalc(correct) {
+            const input = parseInt(document.getElementById('quickInput').value);
+            
+            if (input === correct) {
+                quickScore += 30;
+                addScore(30);
+                playCorrectSound();
+            } else {
+                playWrongSound();
+                resetStreak();
+            }
+            setTimeout(nextQuickCalc, 500);
+        }
+
+        // ==================== PATTERN GAME (Hard) ====================
+        let patternLevel = 1, patternScore = 0;
+
+        function startPatternGame() {
+            patternLevel = 1;
+            patternScore = 0;
+            showPattern();
+        }
+
+        function showPattern() {
+            const length = patternLevel + 2;
+            const pattern = [];
+            for (let i = 0; i < length; i++) {
+                pattern.push(Math.floor(Math.random() * 16));
+            }
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🔷 تذكر النمط</div>
+                    <div class="game-controls">
+                        <span>المستوى: ${patternLevel}</span>
+                        <span>النقاط: ${patternScore}</span>
+                    </div>
+                </div>
+                <div class="pattern-grid" id="patternGrid">
+                    ${Array(16).fill(0).map((_, i) => `<div class="pattern-cell" data-index="${i}" onclick="selectPatternCell(${i})"></div>`).join('')}
+                </div>
+                <p style="text-align: center; color: #888; margin-top: 15px;" id="patternStatus">راقب الخلايا المضيئة...</p>
+            `;
+
+            // Show pattern
+            let i = 0;
+            const showInterval = setInterval(() => {
+                if (i >= pattern.length) {
+                    clearInterval(showInterval);
+                    document.getElementById('patternStatus').textContent = 'أعد إنتاج النمط!';
+                    window.patternPlayer = [];
+                    window.patternCorrect = pattern;
+                    return;
+                }
+                
+                const cell = document.querySelector(`.pattern-cell[data-index="${pattern[i]}"]`);
+                cell.classList.add('active');
+                playSound(400 + pattern[i] * 50, 0.2);
+                
+                setTimeout(() => cell.classList.remove('active'), 300);
+                i++;
+            }, 500);
+
+            window.patternPlayer = null;
+        }
+
+        function selectPatternCell(index) {
+            if (window.patternPlayer === null) return;
+            
+            const cell = document.querySelector(`.pattern-cell[data-index="${index}"]`);
+            cell.classList.add('selected');
+            playSound(400 + index * 50, 0.2);
+            
+            window.patternPlayer.push(index);
+
+            const correctIndex = window.patternPlayer.length - 1;
+            
+            if (window.patternPlayer[correctIndex] !== window.patternCorrect[correctIndex]) {
+                playWrongSound();
+                showModal('😢', 'خطأ!', `+${patternScore}`, `وصلت للمستوى ${patternLevel}`);
+                return;
+            }
+
+            if (window.patternPlayer.length === window.patternCorrect.length) {
+                patternScore += patternLevel * 25;
+                addScore(patternLevel * 25);
+                patternLevel++;
+                playCorrectSound();
+                setTimeout(showPattern, 800);
+            }
+        }
+
+        // ==================== MATH HARD (Hard) ====================
+        function startMathHardGame() {
+            mathScore = 0;
+            mathQuestions = 0;
+            nextMathQuestion(true);
+        }
+
+        // ==================== SHAPE SORT (Medium) ====================
+        const allShapes = ['🔴', '🔵', '🟢', '🟡', '🟣', '🟠', '⬛', '⬜', '🔺', '🔻', '💎', '⭐', '❤️', '💚', '💙'];
+        
+        let shapeSortLevel = 1;
+        let shapeSortScore = 0;
+        let shapeSortPattern = [];
+        let shapeSortPlayerPattern = [];
+        let selectedShape = null;
+
+        function startShapeSortGame() {
+            shapeSortLevel = 1;
+            shapeSortScore = 0;
+            showShapeSortRound();
+        }
+
+        function showShapeSortRound() {
+            const patternLength = Math.min(shapeSortLevel + 3, 6);
+            shapeSortPattern = [];
+            shapeSortPlayerPattern = [];
+            selectedShape = null;
+
+            // Generate pattern
+            const usedShapes = [...allShapes].sort(() => Math.random() - 0.5).slice(0, patternLength);
+            shapeSortPattern = [...usedShapes].sort(() => Math.random() - 0.5);
+
+            document.getElementById('gameArea').innerHTML = `
+                <div class="game-header">
+                    <div class="game-title">🔷 ترتيب الأشكال</div>
+                    <div class="game-controls">
+                        <span>المستوى: ${shapeSortLevel}</span>
+                        <span>النقاط: ${shapeSortScore}</span>
+                    </div>
+                </div>
+                <div class="shapesort-container">
+                    <p class="shapesort-hint">رتب الأشكال بالترتيب المطلوب من اليمين إلى اليسار:</p>
+                    
+                    <div class="shapesort-pattern" style="background: rgba(39, 174, 96, 0.15); border: 2px solid #27ae60;">
+                        <span style="color: #27ae60; font-weight: bold;">المطلوب:</span>
+                        ${usedShapes.map(s => `<span style="font-size: 2rem;">${s}</span>`).join('')}
+                    </div>
+
+                    <div class="shapesort-target" id="shapeTarget">
+                        ${usedShapes.map((_, i) => `
+                            <div class="shapesort-target-slot" data-index="${i}" onclick="placeShapeInSlot(${i})"></div>
+                        `).join('')}
+                    </div>
+
+                    <div class="shapesort-shapes" id="shapeOptions">
+                        ${shapeSortPattern.map((shape, i) => `
+                            <div class="shapesort-item" data-shape="${shape}" onclick="selectShape('${shape}', this)">${shape}</div>
+                        `).join('')}
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="checkShapePattern()">تحقق ✓</button>
+                        <button class="btn btn-secondary" onclick="resetShapeSort()" style="margin-right: 10px;">إعادة</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectShape(shape, element) {
+            if (element.classList.contains('placed')) return;
+
+            document.querySelectorAll('.shapesort-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedShape = shape;
+            playSound(440, 0.1);
+        }
+
+        function placeShapeInSlot(index) {
+            if (!selectedShape) return;
+
+            const slot = document.querySelector(`.shapesort-target-slot[data-index="${index}"]`);
+            
+            // If slot already has a shape, put it back
+            if (slot.classList.contains('filled')) {
+                const oldShape = slot.textContent;
+                const oldItem = document.querySelector(`.shapesort-item[data-shape="${oldShape}"].placed`);
+                if (oldItem) {
+                    oldItem.classList.remove('placed');
+                }
+            }
+
+            slot.textContent = selectedShape;
+            slot.classList.add('filled');
+
+            // Mark the selected shape as placed
+            const selectedItem = document.querySelector(`.shapesort-item[data-shape="${selectedShape}"].selected`);
+            if (selectedItem) {
+                selectedItem.classList.add('placed');
+                selectedItem.classList.remove('selected');
+            }
+
+            selectedShape = null;
+            playSound(550, 0.1);
+        }
+
+        function resetShapeSort() {
+            showShapeSortRound();
+        }
+
+        function checkShapePattern() {
+            const slots = document.querySelectorAll('.shapesort-target-slot');
+            const playerPattern = Array.from(slots).map(slot => slot.textContent);
+            const correctPattern = Array.from(document.querySelectorAll('.shapesort-pattern span')).slice(1).map(span => span.textContent);
+
+            let allCorrect = true;
+            slots.forEach((slot, i) => {
+                if (playerPattern[i] === correctPattern[i]) {
+                    slot.style.borderColor = '#27ae60';
+                    slot.style.background = 'rgba(39, 174, 96, 0.3)';
+                } else {
+                    slot.style.borderColor = '#e74c3c';
+                    slot.style.background = 'rgba(231, 76, 60, 0.3)';
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                shapeSortScore += shapeSortLevel * 30;
+                addScore(shapeSortLevel * 30);
+                shapeSortLevel++;
+                playCorrectSound();
+                
+                setTimeout(() => {
+                    if (shapeSortLevel > 5) {
+                        showModal('🔷', 'أحسنت!', `+${shapeSortScore}`, `أكملت ${shapeSortLevel - 1} مستويات!`);
+                    } else {
+                        showShapeSortRound();
+                    }
+                }, 800);
+            } else {
+                playWrongSound();
+                resetStreak();
+                
+                setTimeout(() => {
+                    showModal('❌', 'خطأ!', `+${shapeSortScore}`, `حاول مرة أخرى!`);
+                }, 800);
+            }
+        }
+
+        // Initialize
+        updateStats();
+    </script>
+</body>
+</html>
